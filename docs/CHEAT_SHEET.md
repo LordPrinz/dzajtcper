@@ -1,137 +1,137 @@
 # TCP CWND Monitor - Cheat Sheet
 
-## 🚀 NAJWAŻNIEJSZE KOMENDY
+## 🚀 ESSENTIAL COMMANDS
 
-### Szybki start (Rekomendowany)
+### Quick Start (Recommended)
 ```bash
-./run.sh monitor --duration 30      # Monitor 30s (auto-sudo)
-./run.sh analyze                    # Analiza najnowszej sesji
+./run.sh monitor --duration 30      # Monitor for 30s (auto-sudo)
+./run.sh analyze                    # Analyze the latest session
 ```
 
-### Quick mode (monitoring + analiza + HTML report w jednej komendzie)
+### Quick Mode (monitoring + analysis + HTML report in one command)
 ```bash
-./run.sh quick --duration 30       # Monitor + analiza + wykresy + HTML report
+./run.sh quick --duration 30       # Monitor + analysis + charts + HTML report
 ```
 
-### Analiza wcześniejszych sesji
+### Analyzing Previous Sessions
 ```bash
-./run.sh list                       # Lista wszystkich sesji
-./run.sh analyze session_20250911_143025  # Konkretna sesja
+./run.sh list                       # List all sessions
+./run.sh analyze session_20250911_143025  # Specific session
 ```
 
-## 📋 GŁÓWNE KOMENDY
+## 📋 MAIN COMMANDS
 
-| Komenda | Opis | Przykład |
-|---------|------|----------|
+| Command | Description | Example |
+|---------|-------------|---------|
 | `monitor` | 🎯 eBPF monitoring | `./run.sh monitor --duration 60` |
-| `analyze` | 📊 Analiza danych | `./run.sh analyze --dport 443` |
+| `analyze` | 📊 Data analysis | `./run.sh analyze --dport 443` |
 | `live` | 📺 Live monitoring | `./run.sh live --duration 60` |
-| `quick` | ⚡ Monitor + analiza + HTML report | `./run.sh quick --duration 30` |
+| `quick` | ⚡ Monitor + analysis + HTML report | `./run.sh quick --duration 30` |
 | `report` | 📄 Comprehensive report | `./run.sh report` |
-| `list` | 📋 Lista sesji | `./run.sh list` |
-| `clean` | 🧹 Usuń puste sesje | `./run.sh clean` |
+| `list` | 📋 List of sessions | `./run.sh list` |
+| `clean` | 🧹 Remove empty sessions | `./run.sh clean` |
 
-## 🔧 OPCJE FILTROWANIA
+## 🔧 FILTERING OPTIONS
 
-### Podstawowe filtry
+### Basic Filters
 ```bash
-# Por proces (PID)
+# By process (PID)
 ./run.sh analyze --pid 1234
 
-# Por port docelowy (np. HTTPS)
+# By destination port (e.g., HTTPS)
 ./run.sh analyze --dport 443
 
-# Por port źródłowy (np. SSH)
+# By source port (e.g., SSH)
 ./run.sh analyze --sport 22
 
-# Por adres IP
+# By IP address
 ./run.sh analyze --saddr 192.168.1.100
 ./run.sh analyze --daddr 10.0.0.1
 
-# Por zakres CWND
+# By CWND range
 ./run.sh analyze --cwnd-min 10 --cwnd-max 100
 ```
 
-### Złożone filtry
+### Complex Filters
 ```bash
-# HTTPS z wysokim CWND
+# HTTPS with high CWND
 ./run.sh analyze --dport 443 --cwnd-min 50
 
-# SSH od konkretnego IP
+# SSH from a specific IP
 ./run.sh analyze --sport 22 --saddr 192.168.1.*
 
-# Konkretny proces z wybranymi wykresami
+# Specific process with selected charts
 ./run.sh analyze --pid 1234 --charts timeline connections
 ```
 
-## 📊 TYPY WYKRESÓW
+## 📊 CHART TYPES
 
-| Typ | Opis | Użycie |
+| Type | Description | Usage |
 |-----|------|--------|
-| `timeline` | 📈 Ewolucja CWND w czasie | Główny wykres wydajności |
-| `connections` | 🔗 Analiza połączeń | Porównanie połączeń |
-| `heatmap` | 🌡️ Mapa aktywności | Identyfikacja wzorców |
-| `overview` | 📋 Statystyki | Szybki przegląd |
+| `timeline` | 📈 CWND evolution over time | Main performance chart |
+| `connections` | 🔗 Connection analysis | Comparison of connections |
+| `heatmap` | 🌡️ Activity intensity map | Pattern identification |
+| `overview` | 📋 Statistics | Quick overview |
 
-### Przykłady wykresów
+### Chart Examples
 ```bash
-# Pojedynczy wykres
+# Single chart
 ./run.sh analyze --charts timeline
 
-# Wybrane wykresy  
+# Selected charts
 ./run.sh analyze --charts timeline connections
 
-# Wszystkie wykresy (domyślnie)
+# All charts (default)
 ./run.sh analyze
 ```
 
-## 📄 RAPORTY
+## 📄 REPORTS
 
-### Comprehensive reports
+### Comprehensive Reports
 ```bash
-# Główny raport HTML (z wykresami)
+# Main HTML report (with charts)
 ./run.sh report
 
-# Raport z konkretnej sesji
+# Report from a specific session
 ./run.sh report session_20250911_143025
 
-# Raport z custom nazwą
+# Report with a custom name
 ./run.sh report session_20250911_143025 my_analysis.html
 ```
 
-## 🎯 TYPOWE SCENARIUSZE
+## 🎯 TYPICAL SCENARIOS
 
-### 1. Szybka diagnoza problemu z HTML reportem
+### 1. Quick Problem Diagnosis with HTML Report
 ```bash
 ./run.sh quick --duration 30
-# Sprawdź out/session_*/charts/ dla wykresów i HTML reportu
+# Check out/session_*/charts/ for charts and HTML report
 ```
 
-### 2. Analiza serwera web
+### 2. Web Server Analysis
 ```bash
-# Monitor podczas testów obciążenia
+# Monitor during load tests
 ./run.sh monitor --duration 300
 ./run.sh analyze --dport 80 --charts timeline connections
 ./run.sh report
 ```
 
-### 3. Debugging konkretnej aplikacji
+### 3. Debugging a Specific Application
 ```bash
-# Znajdź PID aplikacji
+# Find application PID
 pgrep nginx
 
-# Monitoruj tylko tę aplikację
+# Monitor only this application
 ./run.sh quick --duration 60
 ./run.sh analyze --pid 1234 --charts timeline connections
 ```
 
-### 4. Analiza połączeń SSH
+### 4. SSH Connection Analysis
 ```bash
 ./run.sh monitor --duration 120
 ./run.sh analyze --sport 22 --charts heatmap connections
 ```
 
-### 5. Analiza bazy danych
+### 5. Database Analysis
 ```bash
 ./run.sh monitor --duration 180
 ./run.sh analyze --dport 3306  # MySQL
@@ -139,143 +139,140 @@ pgrep nginx
 ./run.sh report                # Comprehensive analysis
 ```
 
-### 6. Live monitoring podczas testów
+### 6. Live Monitoring During Tests
 ```bash
 # Terminal 1: Live monitoring
 ./run.sh live
 
-# Terminal 2: Uruchom testy aplikacji
+# Terminal 2: Run application tests
 curl -o /dev/null http://your-server.com/large-file
 ```
 
-## 🔍 INTERPRETACJA WYNIKÓW
+## 🔍 INTERPRETATION OF RESULTS
 
-### Wartości CWND
-- **1-10**: 🟡 Start połączenia / po utracie pakietów
-- **10-50**: 🟢 Normalna praca 
-- **50-200**: 🔵 Optymalne wykorzystanie
-- **>200**: 🚀 Bardzo szybkie połączenia
+### CWND Values
+- **1-10**: 🟡 Connection start / after packet loss
+- **10-50**: 🟢 Normal operation
+- **50-200**: 🔵 Optimal utilization
+- **>200**: 🚀 Very fast connections
 
-### Wzorce wykresów
-- **Piłokształtne wzrosty**: ✅ Cubic TCP w akcji  
-- **Nagłe spadki**: ⚠️ Straty pakietów
-- **Płaskie linie**: 📊 Ograniczenia przepustowości
-- **Szybkie oscylacje**: ⚡ Aktywne sterowanie przepływem
+### Chart Patterns
+- **Sawtooth increases**: ✅ Cubic TCP in action
+- **Sudden drops**: ⚠️ Packet loss
+- **Flat lines**: 📊 Throughput limits
+- **Fast oscillations**: ⚡ Active flow control
 
-### Pliki wykresów i raportów
-- `*_timeline.png`: 📈 Główny wykres zmian w czasie
-- `*_connections.png`: 🔗 Analiza per połączenie  
-- `*_heatmap.png`: 🌡️ Mapa aktywności
-- `*_timeline_interactive.html`: 🎯 Interaktywny wykres (otwórz w przeglądarce)
-- `tcp_analysis_*.html`: 📋 Comprehensive HTML report z wszystkimi danymi
+### Chart and Report Files
+- `*_timeline.png`: 📈 Main evolution over time chart
+- `*_connections.png`: 🔗 Per-connection analysis
+- `*_heatmap.png`: 🌡️ Activity intensity map
+- `*_timeline_interactive.html`: 🎯 Interactive chart (open in browser)
+- `tcp_analysis_*.html`: 📋 Comprehensive HTML report with all data
 
-## ⚠️ CZĘSTE PROBLEMY I ROZWIĄZANIA
+## ⚠️ COMMON ISSUES AND SOLUTIONS
 
 ### Problem: "Permission denied"
 ```bash
-# ❌ Błąd: Conflicting permissions
-# ✅ Rozwiązanie: run.sh automatically handles permissions
+# ❌ Error: Conflicting permissions
+# ✅ Solution: run.sh automatically handles permissions
 ./run.sh monitor --duration 30   # Handles sudo automatically
 ./run.sh analyze                 # Handles file permissions automatically
 ```
 
 ### Problem: "No module named 'pandas'"
 ```bash
-# ✅ Instalacja pakietów systemowych
-sudo apt install python3-pandas python3-matplotlib python3-seaborn python3-plotly
-
-# ✅ Użyj installation script
+# ✅ Re-run the install script (recreates venv with all dependencies)
 ./install.sh
 ```
 
 ### Problem: "No data collected"
 ```bash
-# ✅ Sprawdź aktywne połączenia TCP
+# ✅ Check active TCP connections
 ss -tuln
 netstat -tlnp
 
-# ✅ Użyj dłuższego czasu monitoringu
+# ✅ Use a longer monitoring duration
 ./run.sh monitor --duration 120
 
-# ✅ Generuj ruch sieciowy
+# ✅ Generate network traffic
 curl http://example.com &
 ```
 
-### Problem: Puste foldery sesji
+### Problem: Empty Session Folders
 ```bash
-# ✅ Wyczyść puste sesje
+# ✅ Clean up empty sessions
 ./run.sh clean
 
-# ✅ Sprawdź czy monitoring zbierał dane
+# ✅ Check if monitoring collected data
 ./run.sh list
 ```
 
-### Problem: Brak wykresów
+### Problem: No Charts Generated
 ```bash
-# ✅ Sprawdź że analiza działa
+# ✅ Check if analysis is working
 ./run.sh analyze --charts timeline
 
-# ✅ Sprawdź sesje
+# ✅ Check sessions
 ./run.sh list
 ```
 
-### Problem: Filtry zwracają 0 wyników
+### Problem: Filters Return 0 Results
 ```bash
-# ✅ Sprawdź dostępne dane
+# ✅ Check available data first
 ./run.sh list
 
-# ✅ Sprawdź bez filtrów najpierw
-./run.sh analyze  # Bez filtrów
+# ✅ Check without filters first
+./run.sh analyze
 ```
 
-## 🛠️ KOMENDY DEBUG
+## 🛠️ DEBUG COMMANDS
 
-### Sprawdzanie danych
+### Checking Data
 ```bash
-# Lista sesji
+# Session list
 ./run.sh list
 
-# Analiza bez filtrów
+# Analysis without filters
 ./run.sh analyze
 
 # Comprehensive debug report
 ./run.sh report
 ```
 
-## 💡 WSKAZÓWKI WYDAJNOŚCI
+## 💡 PERFORMANCE TIPS
 
-### Czas monitoringu
-- **Szybka diagnoza**: 15-30 sekund
-- **Analiza wydajności**: 2-5 minut  
-- **Długoterminowa analiza**: 10+ minut
-- **Testy obciążenia**: Cały czas trwania testu
+### Monitoring Duration
+- **Quick diagnosis**: 15-30 seconds
+- **Performance analysis**: 2-5 minutes
+- **Long-term analysis**: 10+ minutes
+- **Load tests**: Entire duration of the test
 
-### Zarządzanie danymi
-- **Duże zbiory danych**: Używaj filtrów do fokusowania analizy
-- **Wiele sesji**: Regularnie czyść puste sesje (`--clean`)
-- **Live monitoring**: Monitoruj podczas aktywnego ruchu sieciowego
-- **Raporty**: Używaj HTML dla szczegółowej analizy, TXT dla szybkiego przeglądu
+### Data Management
+- **Large datasets**: Use filters to focus the analysis
+- **Many sessions**: Regularly clean empty sessions (`--clean`)
+- **Live monitoring**: Monitor during active network traffic
+- **Reports**: Use HTML for detailed analysis, TXT for quick review
 
-### Optymalizacja
+### Optimization
 ```bash
-# Szybka analiza tylko z timelinami
+# Quick analysis with timelines only
 ./run.sh analyze --charts timeline
 
-# Fokus na konkretny ruch
+# Focus on specific traffic
 ./run.sh analyze --dport 443 --charts connections
 
-# Analiza najnowszej sesji
-./run.sh analyze  # Automatycznie najnowsze
+# Analyze the latest session
+./run.sh analyze  # Automatically defaults to latest
 
 # Comprehensive report
 ./run.sh report
 ```
 
-## 📁 STRUKTURA SESJI
+## 📁 SESSION STRUCTURE
 
 ```
 out/session_20250911_143025/
-├── cwnd_log.csv                         # 📊 Surowe dane TCP
+├── cwnd_log.csv                         # 📊 Raw TCP data
 ├── charts/                              # 📁 Quick analysis results
 │   ├── chart_20250911_143225_timeline.png      # 📈 Timeline chart
 │   ├── chart_20250911_143225_connections.png   # 🔗 Connection analysis
@@ -287,14 +284,14 @@ out/session_20250911_143025/
 │   └── chart_20250911_145030_connections.png   # 🔗 Filtered analysis
 ```
 
-**Każda analiza ma swój timestamp, więc można śledzić historię różnych analiz tej samej sesji!**
+**Each analysis has its own timestamp, so you can track the history of different analyses of the same session!**
 
 ---
 
-**TL;DR**: 
+**TL;DR**:
 - Monitor: `./run.sh monitor --duration 30`
-- Analizuj: `./run.sh analyze --dport 443`  
+- Analyze: `./run.sh analyze --dport 443`
 - All-in-one + HTML: `./run.sh quick --duration 30`
 - Report: `./run.sh report`
 
-**💡 Pro tip**: Używaj `./run.sh list` żeby zobaczyć wszystkie dostępne sesje! HTML raporty znajdziesz w folderze `charts/` każdej sesji! 🎯
+**💡 Pro tip**: Use `./run.sh list` to see all available sessions! HTML reports can be found in the `charts/` folder of each session! 🎯

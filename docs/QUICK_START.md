@@ -1,79 +1,79 @@
 # 🚀 DZAJTCPER - Quick Start Guide
 
-## Najszybszy sposób na rozpoczęcie
+## The Fastest Way to Get Started
 
-### 1. Monitoring + Analiza + HTML Report w jednej komendzie
+### 1. Monitoring + Analysis + HTML Report in One Command
 ```bash
-sudo ./run.sh quick --duration 30
+./run.sh quick --duration 30
 ```
 
-**Co się dzieje:**
-1. 🎯 Monitoruje TCP przez 30 sekund
-2. 📊 Automatycznie analizuje zebrane dane  
-3. 📈 Generuje wykresy (timeline, connections, heatmap)
-4. 📋 Tworzy comprehensive HTML report z wszystkimi danymi
-5. 📊 Pokazuje szybkie statystyki
+**What happens:**
+1. 🎯 Monitors TCP traffic for 30 seconds
+2. 📊 Automatically analyzes collected data
+3. 📈 Generates charts (timeline, connections, heatmap)
+4. 📋 Creates a comprehensive HTML report with all data
+5. 📊 Displays quick statistics
 
-### 2. Gdzie znajdę wyniki?
+### 2. Where Can I Find the Results?
 
-Po wykonaniu komendy sprawdź folder:
+After running the command, check the following folder:
 ```
 out/session_YYYYMMDD_HHMMSS/charts/
-├── chart_*_timeline.png              # 📈 Wykres zmian CWND w czasie
-├── chart_*_connections.png           # 🔗 Analiza połączeń  
-├── chart_*_heatmap.png               # 🌡️ Mapa aktywności
-├── chart_*_timeline_interactive.html # 🎯 Interaktywny wykres
+├── chart_*_timeline.png              # 📈 CWND changes over time chart
+├── chart_*_connections.png           # 🔗 Connection analysis
+├── chart_*_heatmap.png               # 🌡️ Activity heatmap
+├── chart_*_timeline_interactive.html # 🎯 Interactive chart
 └── tcp_analysis_*.html               # 📋 COMPREHENSIVE HTML REPORT
 ```
 
-### 3. Jak otworzyć HTML report?
+### 3. How to Open the HTML Report?
 
-**W przeglądarce:**
+**In a browser:**
 ```bash
-# Znajdź najnowszy raport
+# Find the latest report
 ls -t out/session_*/charts/tcp_analysis_*.html | head -1
 
-# Otwórz w przeglądarce
+# Open in a browser
 firefox "$(ls -t out/session_*/charts/tcp_analysis_*.html | head -1)"
-# lub
+# or
 google-chrome "$(ls -t out/session_*/charts/tcp_analysis_*.html | head -1)"
 ```
 
-**Na serwerze przez SSH:**
+**On a server via SSH:**
 ```bash
-# Skopiuj raport lokalnie
-scp user@server:/path/to/tcp-sniffer/out/session_*/charts/tcp_analysis_*.html .
+# Copy the report locally
+scp user@server:/path/to/dzajtcper/out/session_*/charts/tcp_analysis_*.html .
 
-# Potem otwórz lokalnie
+# Then open it locally
 ```
 
-## 📋 Co zawiera HTML Report?
+## 📋 What is Included in the HTML Report?
 
-### Główne sekcje raportu:
+### Main Sections of the Report:
 
 1. **📊 General Statistics**
-   - Liczba rekordów
-   - Liczba połączeń  
-   - Liczba procesów (PIDs)
-   - Czas trwania sesji
+   - Record count
+   - Number of connections
+   - Number of processes (PIDs)
+   - Session duration
 
 2. **📈 CWND Statistics**
-   - Średnia wartość CWND
+   - Average CWND value
    - Min/Max CWND
-   - Odchylenie standardowe
-   - Mediana
+   - Standard deviation
+   - Median
 
 3. **🔗 Connection Analysis**
-   - Tabela wszystkich połączeń
-   - Statystyki per połączenie
+   - Table of all connections
+   - Per-connection statistics
    - Source/Destination breakdown
 
-4. **📡 PID Analysis** 
-   - Lista procesów
-   - Aktywność per proces
-   - Wydajność aplikacji
+4. **📡 PID Analysis**
+   - List of processes
+   - Activity per process
+   - Application performance
 
-### Przykład wyglądu raportu:
+### Example Report Appearance:
 
 ```html
 <!DOCTYPE html>
@@ -92,115 +92,115 @@ scp user@server:/path/to/tcp-sniffer/out/session_*/charts/tcp_analysis_*.html .
         <h2>General Statistics</h2>
         <div class="metric">Total Records: <span class="value">661</span></div>
         <div class="metric">Unique Connections: <span class="value">4</span></div>
-        <!-- ... więcej statystyk ... -->
+        <!-- ... more statistics ... -->
     </div>
-    <!-- ... więcej sekcji ... -->
+    <!-- ... more sections ... -->
 </body>
 </html>
 ```
 
-## 🎯 Przykłady użycia
+## 🎯 Usage Examples
 
-### Szybka diagnoza aplikacji web
+### Quick Diagnosis of a Web Application
 ```bash
-# Monitoruj serwer HTTP podczas testów
-sudo ./run.sh quick --duration 60
+# Monitor the HTTP server during tests
+./run.sh quick --duration 60
 
-# Sprawdź raport HTML - zawiera pełną analizę:
-# - Ile połączeń HTTP
-# - Jak zmienia się CWND dla każdego połączenia  
-# - Które procesy generują ruch
-# - Mapy cieplne aktywności
+# Check the HTML report - it contains full analysis:
+# - Number of HTTP connections
+# - How CWND changes for each connection
+# - Which processes are generating traffic
+# - Activity heatmaps
 ```
 
-### Debugging konkretnej aplikacji
+### Debugging a Specific Application
 ```bash
-# 1. Uruchom quick analysis
-sudo ./run.sh quick --duration 30
+# 1. Run quick analysis
+./run.sh quick --duration 30
 
-# 2. Następnie wyfiltruj do konkretnej aplikacji
+# 2. Then filter for the specific application
 ./run.sh analyze --pid $(pgrep nginx) --charts timeline connections
 
-# 3. Generuj dedykowany raport dla nginx
+# 3. Generate a dedicated report for nginx
 ./run.sh report
 ```
 
-### Monitorowanie podczas testów obciążenia
+### Monitoring During Load Tests
 ```bash
 # Terminal 1: Start quick monitoring
-sudo ./run.sh quick --duration 300  # 5 minut
+./run.sh quick --duration 300  # 5 minutes
 
-# Terminal 2: Uruchom testy obciążenia
+# Terminal 2: Run load tests
 ab -n 1000 -c 10 http://localhost/
-# lub 
+# or 
 siege -c 20 -t 5m http://localhost/
 
-# Wynik: Comprehensive HTML report z analizą wydajności pod obciążeniem
+# Result: Comprehensive HTML report with performance analysis under load
 ```
 
 ## 💡 Tips & Tricks
 
-### 1. Automatyczne otwieranie raportu
+### 1. Automatically Opening the Report
 ```bash
-# Dodaj do ~/.bashrc lub ~/.zshrc
-alias tcpquick='sudo ./run.sh quick --duration 30 && firefox "$(ls -t out/session_*/charts/tcp_analysis_*.html | head -1)"'
+# Add to ~/.bashrc or ~/.zshrc
+alias tcpquick='./run.sh quick --duration 30 && firefox "$(ls -t out/session_*/charts/tcp_analysis_*.html | head -1)"'
 
-# Potem używaj:
+# Then use:
 tcpquick
 ```
 
-### 2. Monitoring w tle z automatycznym raportem
+### 2. Background Monitoring with Automatic Report
 ```bash
-# Start monitoringu w tle
-sudo ./run.sh quick --duration 120 &
+# Start background monitoring
+./run.sh quick --duration 120 &
 
-# Rób swoją pracę...
+# Do your work...
 curl http://example.com
 wget https://files.com/bigfile.zip
 
-# Po 2 minutach automatycznie będzie gotowy raport HTML
+# After 2 minutes, the HTML report will be ready automatically
 ```
 
-### 3. Porównywanie różnych scenariuszy  
+### 3. Comparing Different Scenarios
 ```bash
-# Scenario 1: Bez obciążenia
-sudo ./run.sh quick --duration 30
+# Scenario 1: Baseline (no load)
+./run.sh quick --duration 30
 mv out/session_$(date +%Y%m%d)_*/charts/tcp_analysis_*.html baseline_report.html
 
-# Scenario 2: Pod obciążeniem  
-sudo ./run.sh quick --duration 30  # Uruchom testy równolegle
+# Scenario 2: Under Load
+./run.sh quick --duration 30  # Run tests concurrently
 mv out/session_$(date +%Y%m%d)_*/charts/tcp_analysis_*.html load_test_report.html
 
-# Porównaj raporty obok siebie w przeglądarce
+# Compare reports side-by-side in your browser
 ```
 
 ## 🚀 Next Steps
 
-Po przejrzeniu HTML raportu:
+After reviewing the HTML report:
 
-1. **Jeśli widzisz problemy** → Użyj filtrów do analizy konkretnych połączeń:
+1. **If you see issues** → Use filters to analyze specific connections:
    ```bash
    ./run.sh analyze --dport 443 --charts timeline connections
    ```
 
-2. **Jeśli chcesz longer analysis** → Extend monitoring time:
+2. **If you need a longer analysis** → Extend the monitoring time:
    ```bash
-   sudo ./run.sh quick --duration 300  # 5 minut
+   ./run.sh quick --duration 300  # 5 minutes
    ```
 
-3. **Jeśli potrzebujesz live monitoring** → Use live mode:
+3. **If you need live monitoring** → Use live mode:
    ```bash
-   sudo ./run.sh live --duration 120
+   ./run.sh live --duration 120
    ```
 
-4. **Jeśli chcesz automated reports** → Set up scheduled monitoring:
+4. **If you want automated reports** → Set up scheduled monitoring:
    ```bash
-   # Dodaj do cron co godzinę
-   0 * * * * cd /path/to/tcp-sniffer && sudo ./run.sh quick --duration 60
+   # Add to crontab hourly
+   0 * * * * cd /path/to/dzajtcper && ./run.sh quick --duration 60
    ```
 
 ---
 
-**🎯 Remember:** HTML raporty zawierają wszystkie dane potrzebne do comprehensive analizy TCP performance! Wystarczy jeden `quick` command żeby mieć pełny obraz stanu sieci. 
+**🎯 Remember:** HTML reports contain all the data needed for a comprehensive analysis of TCP performance! A single `quick` command is enough to get a full picture of your network status.
 
-**📋 Pro tip:** HTML raporty są self-contained - możesz je wysłać kolegom, wrzucić na serwer, nebo załączyć do dokumentacji. Wszystkie dane i stylowanie są wewnątrz jednego pliku!
+**📋 Pro Tip:** HTML reports are self-contained - you can send them to colleagues, upload them to a server, or attach them to documentation. All data and styling are inside a single file!

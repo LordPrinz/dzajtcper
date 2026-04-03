@@ -1,2 +1,4 @@
-# BCC is installed system-wide as python3-bpfcc
-# No additional Python packages required
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.15.0

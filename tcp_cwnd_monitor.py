@@ -19,6 +19,10 @@ def check_root():
         sys.exit(1)
 
 bpf_program = r"""
+#include <net/sock.h>
+#include <net/tcp.h>
+#include <net/inet_sock.h>
+#include <bcc/proto.h>
 
 struct data_t {
     u32 pid;
@@ -31,19 +35,33 @@ struct data_t {
 
 BPF_PERF_OUTPUT(events);
 
-TRACEPOINT_PROBE(tcp, tcp_probe) {
+int kprobe__tcp_rcv_established(struct pt_regs *ctx, struct sock *sk,
+                                struct sk_buff *skb)
+{
     struct data_t data = {};
+
     u64 id = bpf_get_current_pid_tgid();
     data.pid = id >> 32;
 
-    bpf_probe_read_kernel(&data.saddr, sizeof(data.saddr), args->saddr);
-    bpf_probe_read_kernel(&data.daddr, sizeof(data.daddr), args->daddr);
+    /* ---- Extract addresses and ports from struct sock ---- */
+    struct inet_sock *inet = (struct inet_sock *)sk;
 
-    data.sport    = args->sport;
-    data.dport    = args->dport;
-    data.snd_cwnd = args->snd_cwnd;
+    bpf_probe_read_kernel(&data.saddr, sizeof(data.saddr), &sk->__sk_common.skc_rcv_saddr);
+    bpf_probe_read_kernel(&data.daddr, sizeof(data.daddr), &sk->__sk_common.skc_daddr);
 
-    events.perf_submit(args, &data, sizeof(data));
+    u16 sport_be = 0;
+    bpf_probe_read_kernel(&sport_be, sizeof(sport_be), &inet->inet_sport);
+    data.sport = ntohs(sport_be);
+
+    u16 dport_be = 0;
+    bpf_probe_read_kernel(&dport_be, sizeof(dport_be), &sk->__sk_common.skc_dport);
+    data.dport = ntohs(dport_be);
+
+    /* ---- Extract snd_cwnd from struct tcp_sock ---- */
+    struct tcp_sock *tp = (struct tcp_sock *)sk;
+    bpf_probe_read_kernel(&data.snd_cwnd, sizeof(data.snd_cwnd), &tp->snd_cwnd);
+
+    events.perf_submit(ctx, &data, sizeof(data));
     return 0;
 }
 """
@@ -80,7 +98,7 @@ def main():
     b = BPF(text=bpf_program)
     b["events"].open_perf_buffer(print_event)
 
-    print(f"Tracing tcp_probe (cwnd)... (Ctrl+C to stop)\nLog saving to {LOGFILE}\n")
+    print(f"Tracing tcp_rcv_established (cwnd via kprobe)... (Ctrl+C to stop)\nLog saving to {LOGFILE}\n")
     try:
         while True:
             b.perf_buffer_poll()
