@@ -51,6 +51,14 @@ fi
 echo ""
 echo "=== Creating Python virtual environment ==="
 
+# Remove any existing venv — an old venv created without
+# --system-site-packages won't have access to BCC even if
+# we re-run the venv command on top of it.
+if [ -d "venv" ]; then
+    echo "Removing old virtual environment..."
+    rm -rf venv
+fi
+
 # --system-site-packages is REQUIRED so the venv can access the
 # system-installed python3-bpfcc (BCC) package, which is only
 # available as a distro package and cannot be pip-installed.
