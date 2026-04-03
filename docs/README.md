@@ -4,7 +4,7 @@ Comprehensive TCP congestion window monitoring and analysis toolkit using eBPF f
 
 ## 🚀 Features
 
-- **Real-time eBPF monitoring** of TCP CWND directly from kernel  
+- **Real-time eBPF monitoring** of TCP CWND directly from kernel (kprobe on `tcp_rcv_established`)
 - **Unified command interface** through single `./run.sh` script
 - **Session-based organization** with automatic timestamped folders
 - **Advanced filtering** by PID, addresses, ports, CWND ranges
@@ -21,31 +21,36 @@ Comprehensive TCP congestion window monitoring and analysis toolkit using eBPF f
 
 ### Prerequisites
 
-```bash
-# Install BCC and Python dependencies
-sudo apt update
-sudo apt install python3-bpfcc python3-pip
+- Linux with eBPF support (kernel >= 5.x recommended)
+- Root/sudo privileges (for eBPF monitoring)
+- Python 3.8+
 
-# Install Python packages
-pip3 install pandas matplotlib seaborn plotly numpy
-```
-
-### Quick Setup
+### Quick Setup (recommended)
 
 ```bash
-git clone <repository>
+git clone https://github.com/LordPrinz/dzajtcper.git
 cd dzajtcper
 chmod +x install.sh
 ./install.sh
 ```
 
-### Manual Setup
+`install.sh` automatically:
+
+1. Detects your distribution (Debian/Ubuntu, Fedora, CentOS/RHEL, Arch)
+2. Installs system packages: `bpfcc-tools`, `python3-bpfcc`, `linux-headers`, `python3-venv`
+3. Creates a Python virtual environment with `--system-site-packages` (required for BCC access)
+4. Installs Python dependencies (`pandas`, `matplotlib`, `seaborn`, `plotly`) into the venv
+5. Makes all scripts executable
+
+> **Note:** If you previously ran `install.sh`, running it again will automatically recreate the virtual environment from scratch to ensure a clean state.
+
+### Uninstallation
 
 ```bash
-git clone <repository>
-cd dzajtcper
-chmod +x *.py *.sh
+./uninstall.sh
 ```
+
+Removes the Python virtual environment. Optionally removes generated output data (`out/`). System packages (BCC, etc.) are NOT removed automatically.
 
 ## 📷 Screenshots
 
@@ -54,6 +59,40 @@ chmod +x *.py *.sh
 <img width="432" height="358" alt="image" src="https://github.com/user-attachments/assets/5cbe91af-22cb-4fe8-aa92-fee38a82e8a1" />
 <img width="503" height="335" alt="image" src="https://github.com/user-attachments/assets/bff96b32-261c-45fc-a445-85b9521b70d3" />
 
+## 🎯 Quick Start
+
+### 1. Install
+
+```bash
+chmod +x install.sh
+./install.sh
+```
+
+### 2. Monitor TCP for 30 seconds and analyze
+
+```bash
+./run.sh monitor --duration 30    # Automatically handles sudo
+./run.sh analyze                  # Analyze latest session
+```
+
+### 3. Monitor and analyze in one command with HTML report
+
+```bash
+./run.sh quick --duration 60      # Monitor + analyze + generate HTML report automatically
+```
+
+**📋 HTML Report Features:**
+- 📊 Complete statistics (connections, processes, CWND analysis)
+- 📈 Embedded interactive charts
+- 🔗 Connection analysis tables
+- 📡 Per-process activity breakdown
+- **Location:** `out/session_*/charts/tcp_analysis_*.html`
+
+### 4. Generate comprehensive report
+
+```bash
+./run.sh report                   # Generate HTML report from latest session
+```
 
 ## 📁 Session Management
 
@@ -71,7 +110,7 @@ out/
 │   │   ├── chart_20250911_143225_heatmap.png        # 🌡️ Traffic heatmap
 │   │   ├── chart_20250911_143225_timeline_interactive.html  # 🎯 Interactive charts
 │   │   └── tcp_analysis_20250911_143225.html        # 📋 Comprehensive HTML report
-│   └── analysis_20250911_145030/            # � Alternative analysis folder
+│   └── analysis_20250911_145030/            # 📊 Alternative analysis folder
 │       ├── chart_20250911_145030_timeline.png       # 📈 Filtered analysis
 │       └── chart_20250911_145030_connections.png    # 🔗 Filtered analysis
 ├── session_20250911_145123/
@@ -88,36 +127,9 @@ out/
 # List all sessions with data summary
 ./run.sh list
 
-# Clean up empty session directories  
+# Clean up empty session directories
 ./run.sh clean
 ```
-
-## 🎯 Quick Start
-
-### 1. Monitor TCP for 30 seconds and analyze
-```bash
-./run.sh monitor --duration 30    # Automatically handles permissions
-./run.sh analyze                  # Analyze latest session
-```
-
-### 2. Monitor and analyze in one command with HTML report
-```bash
-./run.sh quick --duration 60      # Monitor + analyze + generate HTML report automatically
-```
-
-**📋 HTML Report Features:**
-- 📊 Complete statistics (connections, processes, CWND analysis)  
-- 📈 Embedded interactive charts
-- 🔗 Connection analysis tables
-- 📡 Per-process activity breakdown
-- **Location:** `out/session_*/charts/tcp_analysis_*.html`
-
-### 3. Generate comprehensive report
-```bash
-./run.sh report                   # Generate HTML report from latest session
-```
-
-**🚀 Pro tip:** See [QUICK_START.md](./QUICK_START.md) for complete HTML report guide!
 
 ## 💡 Usage Examples
 
@@ -153,7 +165,7 @@ out/
 # Filter by destination port (HTTPS traffic)
 ./run.sh analyze --dport 443 --charts timeline connections
 
-# Filter by source port (SSH traffic)  
+# Filter by source port (SSH traffic)
 ./run.sh analyze --sport 22 --charts heatmap
 
 # Filter by PID (specific process)
@@ -174,7 +186,7 @@ out/
 ```bash
 # Generate specific chart types
 ./run.sh analyze --charts timeline          # Only timeline
-./run.sh analyze --charts connections       # Only connections  
+./run.sh analyze --charts connections       # Only connections
 ./run.sh analyze --charts heatmap          # Only heatmap
 ./run.sh analyze --charts overview         # Only overview
 ./run.sh analyze --charts timeline connections heatmap  # Multiple
@@ -191,7 +203,7 @@ out/
 
 # What Quick Start does:
 # 1. Monitors TCP connections for specified duration (default: 60s)
-# 2. Automatically analyzes collected data  
+# 2. Automatically analyzes collected data
 # 3. Generates overview charts (timeline, connections, heatmap)
 # 4. Creates comprehensive HTML analysis report in charts folder
 # 5. Shows quick statistics summary
@@ -203,7 +215,7 @@ out/
 # Comprehensive HTML report
 ./run.sh report
 
-# Report from specific session  
+# Report from specific session
 ./run.sh report session_20250911_143025
 
 # Report with custom output name
@@ -277,16 +289,26 @@ out/
 
 ### Common Issues
 
-#### 1. Permission Errors
-```bash
-# Problem: Permission conflicts between root monitoring and user analysis
-# Solution: run.sh automatically handles permissions
+#### 1. `ModuleNotFoundError: No module named 'pandas'`
 
+The virtual environment is missing or was created incorrectly. Re-run install:
+
+```bash
+./install.sh
+```
+
+This will remove the old venv and create a fresh one with all dependencies.
+
+#### 2. Permission Errors
+
+```bash
+# run.sh automatically handles sudo for monitoring commands
 ./run.sh monitor --duration 60   # Handles sudo automatically
 ./run.sh analyze                 # Handles file permissions automatically
 ```
 
-#### 2. No Data Collected
+#### 3. No Data Collected
+
 ```bash
 # Check if there's active TCP traffic
 ss -tuln
@@ -294,20 +316,22 @@ ss -tuln
 # Use longer monitoring duration
 ./run.sh monitor --duration 120
 
-# Check specific process
-sudo netstat -tlnp | grep :80
+# Generate some traffic
+curl https://example.com
 ```
 
-#### 3. Module Import Errors
+#### 4. BCC / eBPF Errors
+
 ```bash
-# Install missing dependencies
-sudo apt install python3-pandas python3-matplotlib python3-seaborn python3-plotly
+# Ensure kernel headers are installed
+sudo apt install linux-headers-$(uname -r)
 
-# Use installation script
-./install.sh
+# Verify BCC is working
+sudo python3 -c "from bcc import BPF; print('BCC OK')"
 ```
 
-#### 4. Empty Session Folders
+#### 5. Empty Session Folders
+
 ```bash
 # Clean up empty sessions
 ./run.sh clean
@@ -316,35 +340,12 @@ sudo apt install python3-pandas python3-matplotlib python3-seaborn python3-plotl
 ./run.sh list
 ```
 
-#### 5. Charts Not Generated
-```bash
-# Ensure analysis runs properly
-./run.sh analyze --charts timeline
+#### 6. Virtual Environment Not Found
 
-# Check session data
-./run.sh list
-```
-
-#### 6. Filter Returns No Results
-```bash
-# Check available sessions first
-./run.sh list
-
-# Verify data exists
-./run.sh analyze   # Without filters first
-```
-
-### Debug Commands
+If `./run.sh` shows "Virtual environment not found!":
 
 ```bash
-# Check available sessions
-./run.sh list
-
-# Analyze without filters first
-./run.sh analyze
-
-# Generate comprehensive report for debugging
-./run.sh report
+./install.sh    # Creates/recreates the venv
 ```
 
 ### Performance Tips
@@ -358,6 +359,7 @@ sudo apt install python3-pandas python3-matplotlib python3-seaborn python3-plotl
 ## 📊 Data Analysis Examples
 
 ### Scenario 1: Web Server Performance
+
 ```bash
 # Monitor during load test
 ./run.sh monitor --duration 300
@@ -370,8 +372,9 @@ sudo apt install python3-pandas python3-matplotlib python3-seaborn python3-plotl
 ```
 
 ### Scenario 2: SSH Connection Analysis
+
 ```bash
-# Monitor SSH activity  
+# Monitor SSH activity
 ./run.sh monitor --duration 120
 
 # Analyze SSH connections
@@ -379,6 +382,7 @@ sudo apt install python3-pandas python3-matplotlib python3-seaborn python3-plotl
 ```
 
 ### Scenario 3: Database Connection Monitoring
+
 ```bash
 # Monitor database traffic
 ./run.sh monitor --duration 180
@@ -391,6 +395,7 @@ sudo apt install python3-pandas python3-matplotlib python3-seaborn python3-plotl
 ```
 
 ### Scenario 4: Application-Specific Analysis
+
 ```bash
 # Find application PID
 pgrep nginx
@@ -402,26 +407,38 @@ pgrep nginx
 
 ## 🏗️ Architecture
 
-### Modular Structure
+### Project Structure
 
 ```
 dzajtcper/
-├── run.sh                  # 🎯 Unified command interface
-├── tcp_monitor.py          # 🔧 Core monitoring engine  
+├── run.sh                  # 🎯 Unified command interface (uses venv Python)
+├── tcp_monitor.py          # 🔧 CLI engine / orchestrator
+├── tcp_cwnd_monitor.py     # 🔬 eBPF kprobe script (kernel-level tracing)
 ├── src/                    # 📦 Core modules
-│   ├── __init__.py         # Package initialization
 │   ├── data_loader.py      # 📊 Data loading and validation
 │   ├── data_filter.py      # 🔍 Advanced filtering capabilities
-│   ├── visualizer.py       # 📈 Chart generation
+│   ├── visualizer.py       # 📈 Chart generation (matplotlib, seaborn, plotly)
 │   ├── monitor.py          # 📡 Live monitoring functionality
-│   ├── reporter.py         # 📄 Report generation
+│   ├── reporter.py         # 📄 Report generation (text, JSON, HTML)
 │   └── log_manager.py      # 📁 Session management
-├── out/                    # 💾 Session data storage
+├── docs/                   # 📚 Documentation
+│   ├── QUICK_START.md      # 🚀 Quick start guide
+│   └── CHEAT_SHEET.md      # ⚡ Command cheat sheet
+├── out/                    # 💾 Session data storage (generated)
+├── venv/                   # 🐍 Python virtual environment (generated)
 ├── install.sh              # ⚙️ Installation script
-├── uninstall.sh           # 🗑️ Uninstallation script
-├── README.md               # 📚 This documentation
-└── CHEAT_SHEET.md         # ⚡ Quick reference
+├── uninstall.sh            # 🗑️ Uninstallation script
+├── requirements.txt        # 📋 Python pip dependencies
+└── README.md               # 📚 This documentation
 ```
+
+### How It Works
+
+1. **`install.sh`** installs system BCC packages and creates a Python venv with `--system-site-packages` so that both pip packages (pandas, matplotlib...) and system BCC are accessible
+2. **`run.sh`** resolves the venv Python interpreter and uses it for all commands; handles sudo for monitoring
+3. **`tcp_cwnd_monitor.py`** attaches a kprobe to `tcp_rcv_established` via eBPF, reads `snd_cwnd` from `struct tcp_sock`, and sends events via perf buffer
+4. **`tcp_monitor.py`** orchestrates monitoring sessions, analysis, chart generation, and reporting
+5. **`src/` modules** handle data loading, filtering, visualization, live monitoring, and report generation
 
 ### Core Components
 
@@ -444,7 +461,7 @@ dzajtcper/
    - Timeline plots with high-contrast colors
    - Connection analysis charts
    - Activity heatmaps
-   - Interactive HTML charts
+   - Interactive HTML charts (Plotly)
 
 5. **ReportGenerator** (`src/reporter.py`)
    - Comprehensive analysis reports
@@ -453,18 +470,16 @@ dzajtcper/
 
 ## 📋 Requirements
 
-- Linux kernel with eBPF support (>= 4.4)
-- Root privileges for eBPF monitoring
-- Python 3.7+
-- BCC (Berkeley Packet Filter Compiler Collection)
-- Python packages: pandas, matplotlib, seaborn, plotly, numpy
+- **OS:** Linux with eBPF support (kernel >= 5.x recommended, 4.x supported)
+- **Privileges:** Root/sudo for eBPF monitoring
+- **Python:** 3.8+
+- **System packages:** `bpfcc-tools`, `python3-bpfcc`, `linux-headers`, `python3-venv`
+- **Python packages** (installed automatically by `install.sh`): `pandas`, `matplotlib`, `seaborn`, `plotly`
 
 ## 📚 Documentation
 
-- **[QUICK_START.md](./QUICK_START.md)** - Complete guide to HTML reports and quick analysis
-- **[CHEAT_SHEET.md](./CHEAT_SHEET.md)** - Command reference and examples
-- **[install.sh](./install.sh)** - Automatic installation script
-- **[run.sh](./run.sh)** - Unified command interface
+- **[docs/QUICK_START.md](docs/QUICK_START.md)** - Complete guide to HTML reports and quick analysis
+- **[docs/CHEAT_SHEET.md](docs/CHEAT_SHEET.md)** - Command reference and examples
 
 ## 📝 License
 
