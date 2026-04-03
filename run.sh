@@ -8,6 +8,15 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# ── Resolve Python interpreter from venv ──────────────────────────
+VENV_PYTHON="$SCRIPT_DIR/venv/bin/python3"
+
+if [[ ! -x "$VENV_PYTHON" ]]; then
+    echo -e "\033[0;31m❌ Virtual environment not found!\033[0m"
+    echo "   Run ./install.sh first to set up the environment."
+    exit 1
+fi
+
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -75,13 +84,13 @@ case "$COMMAND" in
         echo -e "${GREEN}🔍 Starting TCP CWND monitoring...${NC}"
         if [[ "$1" == "--duration" ]]; then
             echo -e "${YELLOW}Duration: $2 seconds${NC}"
-            sudo ./tcp_monitor.py monitor --duration "$2"
+            sudo "$VENV_PYTHON" tcp_monitor.py monitor --duration "$2"
             if [[ -d "out" ]]; then
                 sudo chown -R "$USER:$USER" out/
             fi
         else
             echo -e "${YELLOW}Monitoring indefinitely (Ctrl+C to stop)${NC}"
-            sudo ./tcp_monitor.py monitor "$@"
+            sudo "$VENV_PYTHON" tcp_monitor.py monitor "$@"
             if [[ -d "out" ]]; then
                 sudo chown -R "$USER:$USER" out/
             fi
@@ -93,24 +102,24 @@ case "$COMMAND" in
         if [[ -d "out" ]]; then
             sudo chown -R "$USER:$USER" out/ 2>/dev/null || true
         fi
-        ./tcp_monitor.py analyze "$@"
+        "$VENV_PYTHON" tcp_monitor.py analyze "$@"
         echo -e "${GREEN}✅ Analysis complete!${NC}"
         ;;
         
     "list")
         echo -e "${GREEN}📋 Available sessions:${NC}"
-        ./tcp_monitor.py analyze --list
+        "$VENV_PYTHON" tcp_monitor.py analyze --list
         ;;
         
     "clean")
         echo -e "${GREEN}🧹 Cleaning empty sessions...${NC}"
-        ./tcp_monitor.py analyze --clean
+        "$VENV_PYTHON" tcp_monitor.py analyze --clean
         echo -e "${GREEN}✅ Cleanup complete!${NC}"
         ;;
         
     "live")
         echo -e "${GREEN}📡 Starting live monitoring...${NC}"
-        ./tcp_monitor.py live "$@"
+        "$VENV_PYTHON" tcp_monitor.py live "$@"
         ;;
         
     "quick")
@@ -121,7 +130,7 @@ case "$COMMAND" in
             shift 2
         fi
         
-        sudo ./tcp_monitor.py quick --duration "$DURATION" "$@"
+        sudo "$VENV_PYTHON" tcp_monitor.py quick --duration "$DURATION" "$@"
         
         if [[ -d "out" ]]; then
             sudo chown -R "$USER:$USER" out/
@@ -144,7 +153,7 @@ case "$COMMAND" in
             sudo chown -R "$USER:$USER" out/ 2>/dev/null || true
         fi
         
-        ./tcp_monitor.py analyze --report "$REPORT_FILE" "$@"
+        "$VENV_PYTHON" tcp_monitor.py analyze --report "$REPORT_FILE" "$@"
         echo -e "${GREEN}✅ Report saved as: $REPORT_FILE${NC}"
         ;;
         
